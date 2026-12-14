@@ -209,7 +209,7 @@ body.dark .save-err{background:#3a1d1a;color:#ffb4a8;border-color:#6b2f28}
 .sec > h3 .n{width:22px;height:22px;font-size:12px}
 .f{margin-bottom:10px}
 .f > label.t{margin-bottom:4px;font-size:13.5px}
-input[type=text],input[type=tel],textarea{padding:9px 11px;font-size:15px}
+input[type=text],input[type=tel],input[type=email],textarea{padding:9px 11px;font-size:15px}
 .opts{gap:6px}
 .opt span{padding:8px 10px;border-radius:9px}
 .opt span b{font-size:13.5px}
@@ -312,6 +312,11 @@ body.dark .qrthumb .zoom{color:#12141c}
           <input type="tel" id="mob" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10 digits">
           <div class="err">Enter 10-digit mobile no.</div>
         </div>
+      </div>
+      <div class="f" id="f_email" style="margin-top:10px">
+        <label class="t" for="email">Email ID <span class="req">*</span></label>
+        <input type="email" id="email" inputmode="email" autocomplete="email" maxlength="80" placeholder="name@example.com">
+        <div class="err">Enter a valid email ID.</div>
       </div>
     </div>
 
@@ -428,7 +433,7 @@ body.dark .qrthumb .zoom{color:#12141c}
       <ol>
         <li>If more than one seminar is open, tap the seminar you want at the top (for example "19-12 · SA 230 &amp; SA 500").</li>
         <li>Tap <b>Member</b>, <b>Guest</b> or <b>Student</b>.</li>
-        <li>Type your name, membership / registration number and WhatsApp number. (Next time, these are filled in for you on the same phone.)</li>
+        <li>Type your name, membership / registration number, WhatsApp number and email ID. (Next time, these are filled in for you on the same phone.)</li>
         <li><b>Members:</b> tap <b>Already paid</b> (no payment), <b>Renewal</b> (₹2,500) or <b>New member</b> (₹3,000).<br><b>Guests</b> (₹500) / <b>Students</b> (₹200): tap <b>Paid</b> or <b>Pay later</b>.</li>
         <li>To pay: scan the QR (tap it to make it bigger), or tap <b>Copy UPI ID</b> and pay in any UPI app. On the same phone, tap <b>Save QR</b>, then in your UPI app tap Scan → choose the image from Gallery.</li>
         <li>UPI is already selected – tap <b>Cheque</b> only if you paid by cheque. No reference number to type.</li>
@@ -447,6 +452,7 @@ body.dark .qrthumb .zoom{color:#12141c}
       <ul>
         <li>Membership number not 6 digits.</li>
         <li>Mobile number not 10 digits.</li>
+        <li>Email ID not in the right format.</li>
         <li>Category, fee choice or dinner choice left blank.</li>
       </ul>
 
@@ -466,7 +472,7 @@ body.dark .qrthumb .zoom{color:#12141c}
     </div>
   </div>
 
-  <div class="foot">Kandivali CPE Study Circle of WIRC · ICAI [CPEC/SC/AOP/WIRC/2022/40] · Seminar registration · v2.3</div>
+  <div class="foot">Kandivali CPE Study Circle of WIRC · ICAI [CPEC/SC/AOP/WIRC/2022/40] · Seminar registration · v2.4</div>
 </div>
 
 <script>
@@ -539,7 +545,7 @@ function init(){
   $("mno").addEventListener("input",e=>{
     if(val("cat")!=="Student"){e.target.value=e.target.value.replace(/\D/g,"").slice(0,6); if(e.target.value.length===6) $("mob").focus();}
   });
-  $("mob").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,""); if(e.target.value.length===10) e.target.blur();});
+  $("mob").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,""); if(e.target.value.length===10) $("email").focus();});
   document.querySelectorAll("input,textarea").forEach(el=>el.addEventListener("input",()=>{const f=el.closest(".f");if(f)f.classList.remove("invalid");}));
   try{ if(localStorage.getItem("kcscFormDark")==="1") toggleMode(); }catch(e){}
   setMode("UPI");
@@ -560,7 +566,7 @@ function toggleMode(){
 function loadSaved(){
   let s=null; try{s=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");}catch(e){}
   if(!s) return;
-  setRadio("cat",s.cat); $("name").value=s.name||""; $("mob").value=s.mob||"";
+  setRadio("cat",s.cat); $("name").value=s.name||""; $("mob").value=s.mob||""; $("email").value=s.email||"";
   onCat(true); $("mno").value=s.mno||"";
   $("welcomeTxt").textContent="Welcome back, "+(s.name||"")+" – your details are filled in.";
   $("welcome").classList.remove("hidden");
@@ -656,6 +662,7 @@ function validate(){
   $("mnoErr").textContent=stu?"Enter student registration no.":"Enter 6-digit membership no.";
   ok=mark("f_mno",stu?!/^[A-Za-z0-9]{5,15}$/.test(m):!/^\d{6}$/.test(m))&&ok;
   ok=mark("f_mob",!/^[6-9]\d{9}$/.test($("mob").value.trim()))&&ok;
+  ok=mark("f_email",!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($("email").value.trim()))&&ok;
   if(shown("f_annual")) ok=mark("f_annual",!val("annual"))&&ok;
   if(shown("f_paystat")) ok=mark("f_paystat",!val("paystat"))&&ok;
   ok=mark("f_dinner",!val("dinner"))&&ok;
@@ -666,7 +673,7 @@ function validate(){
 function buildSummary(){
   const c=val("cat"),fee=feeFor(),st=payStatus();
   const rows=[["Seminar",CONFIG.dateText+" – "+CONFIG.title],["Time & venue",CONFIG.timeText+", "+CONFIG.venue],["Attending as",c],["Name",$("name").value.trim()],
-    [c==="Student"?"Student Reg. No.":"ICAI M. No.",$("mno").value.trim().toUpperCase()],["Mobile",$("mob").value.trim()]];
+    [c==="Student"?"Student Reg. No.":"ICAI M. No.",$("mno").value.trim().toUpperCase()],["Mobile",$("mob").value.trim()],["Email",$("email").value.trim().toLowerCase()]];
   if(st==="none") rows.push(["Annual fee FY "+CONFIG.fy,"Already paid"]);
   else{
     rows.push(["Fee",fee.f+" – "+rupee(fee.amt)]);
@@ -704,7 +711,7 @@ function submitForm(){
   const st=payStatus();
   const payload={
     eventId:CONFIG.eventId, cat:val("cat"), name:$("name").value.trim(),
-    mno:$("mno").value.trim().toUpperCase(), mob:$("mob").value.trim(),
+    mno:$("mno").value.trim().toUpperCase(), mob:$("mob").value.trim(), email:$("email").value.trim().toLowerCase(),
     annual:val("annual"), paystat:val("paystat"), mode: st==="paid"?mode:"",
     dinner:val("dinner"), acc:$("acc").textContent, sugg:$("sugg").value.trim()
   };
@@ -722,7 +729,7 @@ function submitForm(){
 
 function showDone(st,res){
   buildSummary();
-  try{localStorage.setItem(SAVE_KEY,JSON.stringify({cat:val("cat"),name:$("name").value.trim(),mno:$("mno").value.trim(),mob:$("mob").value.trim()}));}catch(e){}
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify({cat:val("cat"),name:$("name").value.trim(),mno:$("mno").value.trim(),mob:$("mob").value.trim(),email:$("email").value.trim()}));}catch(e){}
   $("formBody").classList.add("hidden");$("done").classList.remove("hidden");
   $("doneMsg").textContent="Thank you, "+$("name").value.trim()+". See you on "+CONFIG.dateText+", "+CONFIG.timeText+".";
   $("dupNote").classList.toggle("hidden",!res.dup);
@@ -744,7 +751,7 @@ function showDone(st,res){
 
 function resetForm(){
   document.querySelectorAll("input[type=radio]").forEach(r=>r.checked=false);
-  ["name","mno","mob","sugg"].forEach(id=>$(id).value="");
+  ["name","mno","mob","email","sugg"].forEach(id=>$(id).value="");
   $("acc").textContent="0";
   $("sugg").classList.add("hidden"); $("suggLink").classList.remove("hidden");
   document.querySelectorAll(".f").forEach(f=>f.classList.remove("invalid"));
