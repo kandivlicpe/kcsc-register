@@ -3,11 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Seminar Registration – Kandivali CPE Study Circle of WIRC</title>
+<title>Seminar Registration – Kandivali CPE Study Circle of WIRC of ICAI</title>
 <meta name="description" content="Register for seminars of Kandivali CPE Study Circle of WIRC of ICAI – members, guests and students.">
-<meta property="og:title" content="Seminar Registration – Kandivali CPE Study Circle of WIRC">
+<meta property="og:title" content="Seminar Registration – Kandivali CPE Study Circle of WIRC of ICAI">
 <meta property="og:description" content="Register for the upcoming CPE seminar. Pay by UPI and send the screenshot on WhatsApp.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://kandivlicpe.github.io/kcsc-register/">
+<meta property="og:image" content="https://kandivlicpe.github.io/kcsc-register/og-banner.png">
+<meta property="og:image:secure_url" content="https://kandivlicpe.github.io/kcsc-register/og-banner.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Seminar Registration – Kandivali CPE Study Circle of WIRC of ICAI">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://kandivlicpe.github.io/kcsc-register/og-banner.png">
 <meta name="robots" content="noindex">
 <style>
 
@@ -92,6 +101,9 @@ textarea{resize:vertical;min-height:70px}
   align-items:center;justify-content:center;text-align:center;font-size:12px;color:var(--muted);flex:0 0 auto}
 .payinfo{flex:1;min-width:180px;font-size:14px}
 .payinfo div{margin-bottom:4px;overflow-wrap:anywhere}
+.exists{background:#fff6e5;border:1px solid #f0c36d;color:var(--text);border-radius:10px;padding:10px 12px;font-size:14px;margin:0 0 12px}
+body.dark .exists{background:#3a2f17;border-color:#7a5f22}
+.editbar{background:var(--navy-soft);border:1px dashed var(--navy);color:var(--text);border-radius:10px;padding:9px 12px;font-size:13.5px;margin:0 0 10px}
 .note{background:var(--navy-soft);color:var(--text);border-radius:8px;padding:10px 12px;font-size:13px;margin-top:10px}
 /* stepper */
 .stepper{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden}
@@ -257,7 +269,7 @@ body.dark .qrthumb .zoom{color:#12141c}
 
   <div class="semchips hidden" id="semChips" role="navigation" aria-label="Open seminars"></div>
   <div class="banner"><div class="banner-in">
-    <p class="org">KANDIVALI CPE STUDY CIRCLE OF WIRC <span>· ICAI</span></p>
+    <p class="org">KANDIVALI CPE STUDY CIRCLE OF WIRC OF ICAI</p>
     <p class="sem-title" id="semTitle"></p>
     <p class="spk" id="semSpk"></p>
     <p class="meta1" id="semMeta"></p>
@@ -278,7 +290,17 @@ body.dark .qrthumb .zoom{color:#12141c}
      <h2 style="color:var(--navy);margin:0 0 6px">Registrations are closed</h2>
      <p class="hint" style="margin:0">There is no upcoming seminar open for registration right now. Please check the latest flyer or contact the study circle.</p>
    </div>
+   <div class="card closed hidden" id="regCard">
+     <h2 style="color:var(--ok);margin:0 0 6px">✅ You are registered</h2>
+     <p style="margin:0 0 6px" id="regTxt"></p>
+     <p class="hint" style="margin:0 0 14px">Want to change dinner, payment or other details? Tap <b>Change my details</b> (same M. No. and mobile number needed).</p>
+     <div style="display:flex;gap:10px;flex-wrap:wrap">
+       <button class="btn pri" onclick="editMine()">Change my details</button>
+       <button class="btn sec" onclick="newPerson()">Register another person</button>
+     </div>
+   </div>
    <div id="formBody" class="hidden">
+    <div class="editbar hidden" id="editBar">✏️ <b>Changing your registration</b> – update what you need, then tap <b>Update my registration</b>.</div>
     <div class="welcome hidden" id="welcome">
       <span id="welcomeTxt"></span>
       <button onclick="clearSaved()">Not you? Clear</button>
@@ -396,6 +418,11 @@ body.dark .qrthumb .zoom{color:#12141c}
       </div>
     </div>
 
+    <div class="exists hidden" id="existsBox">
+      <p id="existsTxt" style="margin:0"></p>
+      <button type="button" class="btn sec hidden" id="prevBtn" onclick="loadPrev()" style="margin-top:10px">Show my earlier choices</button>
+    </div>
+
     <div class="sticky">
       <p class="save-err hidden" id="saveErr"></p>
       <button class="btn pri" id="regBtn" onclick="submitForm()">Register ✓</button>
@@ -406,9 +433,10 @@ body.dark .qrthumb .zoom{color:#12141c}
     <section class="hidden" id="done">
       <div class="card done">
         <div class="tick">✓</div>
-        <h2 style="color:var(--navy);margin:0 0 6px">You are registered!</h2>
+        <h2 style="color:var(--navy);margin:0 0 6px" id="doneTitle">You are registered!</h2>
         <p style="margin:0 0 12px" id="doneMsg"></p>
         <p class="note hidden" id="dupNote" style="margin:0 0 12px">ℹ️ You had already registered for this seminar with this number. This entry is saved too – the committee will keep one.</p>
+        <p class="note hidden" id="mailNote" style="margin:0 0 12px"></p>
         <table class="review" id="reviewTbl" style="text-align:left;margin-bottom:12px"></table>
         <p class="hint" id="doneMsg2" style="margin:0 0 12px"></p>
         <a class="wa-btn hidden" id="waBtn" href="#" target="_blank" rel="noopener noreferrer">
@@ -441,6 +469,14 @@ body.dark .qrthumb .zoom{color:#12141c}
         <li>On the next screen, tap the green <b>Send screenshot on WhatsApp</b> button. WhatsApp opens with your details typed in – attach your payment screenshot (or cheque photo) and send it to <b class="waShow"></b>.</li>
       </ol>
 
+      <h3>Already registered? Need a change?</h3>
+      <ul>
+        <li>You can register only once for each seminar.</li>
+        <li>On the same phone: open the link again and tap <b>Change my details</b>.</li>
+        <li>On another phone: fill the form with the <b>same M. No. and mobile number</b> – you will be offered <b>Update my registration</b>.</li>
+        <li>Mobile number changed? WhatsApp <b class="waShow"></b> and the committee will update it.</li>
+      </ul>
+
       <h3>Fees</h3>
       <ul>
         <li>Annual renewal: ₹2,500 · New member: ₹3,000 (FY 2026-27)</li>
@@ -453,6 +489,7 @@ body.dark .qrthumb .zoom{color:#12141c}
         <li>Membership number not 6 digits.</li>
         <li>Mobile number not 10 digits.</li>
         <li>Email ID not in the right format.</li>
+        <li>Same M. No. registered twice for one seminar.</li>
         <li>Category, fee choice or dinner choice left blank.</li>
       </ul>
 
@@ -472,7 +509,7 @@ body.dark .qrthumb .zoom{color:#12141c}
     </div>
   </div>
 
-  <div class="foot">Kandivali CPE Study Circle of WIRC · ICAI [CPEC/SC/AOP/WIRC/2022/40] · Seminar registration · v2.4</div>
+  <div class="foot">Kandivali CPE Study Circle of WIRC of ICAI [CPEC/SC/AOP/WIRC/2022/40] · Seminar registration · v2.6</div>
 </div>
 
 <script>
@@ -513,6 +550,10 @@ async function loadSeminars(){
 const $=id=>document.getElementById(id);
 const SAVE_KEY="kcscFormDetails";
 let mode="UPI";
+let EDIT=false, PREV=null, LAST=null;
+const REG_KEY="kcscRegistered";
+function getReg(){try{return JSON.parse(localStorage.getItem(REG_KEY)||"{}")||{};}catch(e){return {};}}
+function isReg(id){return !!getReg()[id];}
 function nb(t){return String(t).replace(/-/g,"\u2011");}
 function rupee(n){return (n===null||n===undefined||n==="")?"₹ ____":"₹\u00a0"+Number(n).toLocaleString("en-IN")+"/-";}
 function val(n){const r=document.querySelector('input[name="'+n+'"]:checked');return r?r.value:"";}
@@ -522,7 +563,7 @@ function renderChips(){
   const o=(CONFIG&&CONFIG.others)||[]; if(o.length<2) return;
   const box=$("semChips"); box.innerHTML="";
   const l=document.createElement("span"); l.className="lbl3"; l.textContent="Choose seminar:"; box.appendChild(l);
-  o.forEach(x=>{ const a=document.createElement("a"); a.className="semchip"+(x.current?" on":""); a.textContent=x.label;
+  o.forEach(x=>{ const a=document.createElement("a"); a.className="semchip"+(x.current?" on":""); a.textContent=(isReg(x.eventId)?"✓ ":"")+x.label;
     if(x.current){ a.href="#"; a.setAttribute("aria-current","page"); a.onclick=ev=>ev.preventDefault(); }
     else { a.href=x.url||"#"; }
     box.appendChild(a); });
@@ -550,6 +591,49 @@ function init(){
   try{ if(localStorage.getItem("kcscFormDark")==="1") toggleMode(); }catch(e){}
   setMode("UPI");
   loadSaved();
+  $("mno").addEventListener("input",()=>{ if(!$("existsBox").classList.contains("hidden")){ $("existsBox").classList.add("hidden"); setEdit(false); } });
+  showRegCard();
+}
+
+/* already registered for this seminar (this phone) / change my details */
+function showRegCard(){
+  const r=getReg()[CONFIG.eventId]; if(!r) return;
+  $("regTxt").textContent=r.name+" ("+(r.p&&r.p.cat==="Student"?"Reg. No. ":"M. No. ")+r.mno+") is registered for this seminar from this phone"+(r.at?" on "+r.at:"")+".";
+  $("formBody").classList.add("hidden"); $("regCard").classList.remove("hidden");
+}
+function setEdit(on){ EDIT=on; $("editBar").classList.toggle("hidden",!on); $("regBtn").textContent=on?"Update my registration ✓":"Register ✓"; }
+function fillFrom(p){
+  if(!p) return;
+  document.querySelectorAll("input[type=radio]").forEach(r=>r.checked=false);
+  setRadio("cat",p.cat); onCat(true);
+  $("name").value=p.name||""; $("mno").value=p.mno||""; $("mob").value=p.mob||""; $("email").value=p.email||"";
+  setRadio("annual",p.annual||""); setRadio("paystat",p.paystat||""); setMode(p.mode||"UPI"); setupPay();
+  setRadio("dinner",p.dinner||""); onDinner(); $("acc").textContent=String(p.acc||0);
+  $("sugg").value=p.sugg||"";
+  $("sugg").classList.toggle("hidden",!p.sugg); $("suggLink").classList.toggle("hidden",!!p.sugg);
+  document.querySelectorAll(".f").forEach(f=>f.classList.remove("invalid"));
+}
+function editMine(){
+  const r=getReg()[CONFIG.eventId];
+  $("regCard").classList.add("hidden"); $("formBody").classList.remove("hidden"); $("welcome").classList.add("hidden");
+  $("existsBox").classList.add("hidden"); fillFrom(r&&r.p); setEdit(true); window.scrollTo({top:0,behavior:"smooth"});
+}
+function newPerson(){ $("regCard").classList.add("hidden"); resetForm(); $("welcome").classList.add("hidden"); }
+function showExists(res){
+  const no=(val("cat")==="Student"?"Reg. No. ":"M. No. ")+$("mno").value.trim().toUpperCase(), when=res.registeredOn?" (on "+res.registeredOn+")":"";
+  PREV=res.prev||null;
+  if(res.canEdit){
+    $("existsTxt").textContent="ℹ️ "+no+" is already registered for this seminar"+when+". Tap Update my registration to replace your earlier choices with the ones on this form.";
+    $("prevBtn").classList.toggle("hidden",!PREV); setEdit(true);
+  }else{
+    $("existsTxt").textContent="⚠️ "+no+" is already registered for this seminar"+when+" with a different mobile number. To change it, please WhatsApp "+CONFIG.waShow+".";
+    $("prevBtn").classList.add("hidden"); setEdit(false);
+  }
+  $("existsBox").classList.remove("hidden"); $("existsBox").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function loadPrev(){
+  fillFrom(PREV); setEdit(true); $("prevBtn").classList.add("hidden");
+  $("existsTxt").textContent="Your earlier choices are filled in. Change what you need and tap Update my registration.";
 }
 
 function showTab(t){
@@ -713,26 +797,36 @@ function submitForm(){
     eventId:CONFIG.eventId, cat:val("cat"), name:$("name").value.trim(),
     mno:$("mno").value.trim().toUpperCase(), mob:$("mob").value.trim(), email:$("email").value.trim().toLowerCase(),
     annual:val("annual"), paystat:val("paystat"), mode: st==="paid"?mode:"",
-    dinner:val("dinner"), acc:$("acc").textContent, sugg:$("sugg").value.trim()
+    dinner:val("dinner"), acc:$("acc").textContent, sugg:$("sugg").value.trim(), update:EDIT
   };
+  LAST=payload;
   btn.disabled=true; btn.textContent="Saving…"; $("saveErr").classList.add("hidden");
-  const ok=res=>{ btn.disabled=false; btn.textContent="Register ✓"; showDone(st,res||{}); };
-  const fail=e=>{ btn.disabled=false; btn.textContent="Register ✓";
+  const lbl=()=>EDIT?"Update my registration ✓":"Register ✓";
+  const ok=res=>{ btn.disabled=false; btn.textContent=lbl(); if(res&&res.exists&&!res.ok){ showExists(res); return; } showDone(st,res||{}); };
+  const fail=e=>{ btn.disabled=false; btn.textContent=lbl();
     $("saveErr").textContent="Could not save. Please check your internet and tap Register again."+(e&&e.message?" ("+e.message+")":"");
     $("saveErr").classList.remove("hidden"); };
   fetch(API_URL,{method:"POST",credentials:"omit",redirect:"follow",
       headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)})
     .then(r=>r.json())
-    .then(res=>{ if(res&&res.ok) ok(res); else fail(new Error(res&&res.error?res.error:"Not saved")); })
+    .then(res=>{ if(res&&(res.ok||res.exists)) ok(res); else fail(new Error(res&&res.error?res.error:"Not saved")); })
     .catch(fail);
 }
 
 function showDone(st,res){
   buildSummary();
   try{localStorage.setItem(SAVE_KEY,JSON.stringify({cat:val("cat"),name:$("name").value.trim(),mno:$("mno").value.trim(),mob:$("mob").value.trim(),email:$("email").value.trim()}));}catch(e){}
+  try{ const r=getReg(), d=new Date(), p2=n=>("0"+n).slice(-2);
+    r[CONFIG.eventId]={name:$("name").value.trim(),mno:$("mno").value.trim().toUpperCase(),
+      at:p2(d.getDate())+"-"+p2(d.getMonth()+1)+"-"+d.getFullYear()+" "+p2(d.getHours())+":"+p2(d.getMinutes()),p:LAST};
+    localStorage.setItem(REG_KEY,JSON.stringify(r)); }catch(e){}
+  $("doneTitle").textContent=res.updated?"Your registration is updated!":"You are registered!";
+  setEdit(false); $("existsBox").classList.add("hidden"); renderChips();
   $("formBody").classList.add("hidden");$("done").classList.remove("hidden");
   $("doneMsg").textContent="Thank you, "+$("name").value.trim()+". See you on "+CONFIG.dateText+", "+CONFIG.timeText+".";
   $("dupNote").classList.toggle("hidden",!res.dup);
+  $("mailNote").textContent=res.emailed?"📧 A confirmation has been emailed to "+$("email").value.trim().toLowerCase()+" (check Spam if not in Inbox).":"";
+  $("mailNote").classList.toggle("hidden",!res.emailed);
   const chq=mode==="Cheque"&&st==="paid";
   if(st==="none"){
     $("doneMsg2").textContent="No payment needed.";
@@ -756,6 +850,7 @@ function resetForm(){
   $("sugg").classList.add("hidden"); $("suggLink").classList.remove("hidden");
   document.querySelectorAll(".f").forEach(f=>f.classList.remove("invalid"));
   setMode("UPI"); onCat(); onDinner();
+  setEdit(false); $("existsBox").classList.add("hidden"); $("regCard").classList.add("hidden");
   $("done").classList.add("hidden");$("formBody").classList.remove("hidden");
   window.scrollTo({top:0,behavior:"smooth"});
 }
